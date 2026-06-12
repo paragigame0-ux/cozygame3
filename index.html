@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRITICAL SYSTEM ERROR</title>
+    <style>
+        body {
+            background-color: #000;
+            color: #ff3333;
+            font-family: 'Courier New', Courier, monospace;
+            padding: 20px;
+            text-align: center;
+            user-select: none;
+            overflow: hidden;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+        }
+        h1 {
+            font-size: 24px;
+            animation: blink 0.8s infinite;
+        }
+        @keyframes blink {
+            0% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+        .warning-box {
+            border: 2px solid #ff3333;
+            padding: 20px;
+            background: rgba(255, 0, 0, 0.1);
+            max-width: 80%;
+            border-radius: 5px;
+            box-shadow: 0 0 15px rgba(255, 0, 0, 0.5);
+            transition: all 0.5s ease;
+        }
+        .progress-bar {
+            width: 100%;
+            background-color: #222;
+            border: 1px solid #ff3333;
+            height: 25px;
+            margin-top: 20px;
+            position: relative;
+        }
+        .progress-fill {
+            width: 0%;
+            height: 100%;
+            background-color: #ff3333;
+            transition: width 0.1s linear;
+        }
+        .status-text {
+            margin-top: 10px;
+            color: #ffaa00;
+        }
+        #scare-btn {
+            margin-top: 30px;
+            padding: 12px 25px;
+            background-color: #ff3333;
+            color: #fff;
+            border: none;
+            font-weight: bold;
+            font-family: monospace;
+            cursor: pointer;
+            position: absolute;
+            transition: all 0.1s ease;
+            border-radius: 4px;
+        }
+        /* Style baru buat layar akhir */
+        .idiot-screen {
+            display: none;
+            color: #00ff00;
+            font-size: 32px;
+            font-weight: bold;
+            text-shadow: 0 0 10px #00ff00;
+        }
+        .idiot-sub {
+            font-size: 16px;
+            color: #ffffff;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="warning-box" id="main-box">
+    <h1 id="main-title">⚠️ ERROR: MALWARE DETECTED ⚠️</h1>
+    <p id="main-desc">Terdeteksi aktivitas ilegal. Menghapus seluruh direktori data internal (/sdcard/0) untuk mengamankan jaringan...</p>
+    
+    <div class="progress-bar" id="p-bar">
+        <div class="progress-fill" id="progress"></div>
+    </div>
+    <div class="status-text" id="status">Menginisialisasi penghapusan: 0%</div>
+</div>
+
+<!-- Layar Hinaan Pas 100% -->
+<div class="idiot-screen" id="idiot-layer">
+    <div>YOU ARE AN IDIOT! 🤪</div>
+    <div class="idiot-sub">Wkwkwk kena prank! Data lu aman kok, santai aja bro. 🤝</div>
+</div>
+
+<button id="scare-btn">BATALKAN (CANCEL)</button>
+
+<script>
+    let progress = document.getElementById('progress');
+    let statusText = document.getElementById('status');
+    let btn = document.getElementById('scare-btn');
+    let mainBox = document.getElementById('main-box');
+    let idiotLayer = document.getElementById('idiot-layer');
+    let width = 0;
+    let isFinished = false;
+
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    
+    function playBeep(freq, type = 'sawtooth', duration = 150) {
+        let osc = audioCtx.createOscillator();
+        let gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        setTimeout(() => osc.stop(), duration);
+    }
+
+    // Gerakan Progress Bar
+    let interval = setInterval(() => {
+        if (width >= 100) {
+            clearInterval(interval);
+            triggerIdiotScreen();
+        } else {
+            width += Math.random() * 3; // Sedikit dicepatkan biar gak kelamaan
+            if (width > 100) width = 100;
+            
+            progress.style.width = width + '%';
+            statusText.textContent = "Menghapus data penting: " + Math.floor(width) + "%";
+            
+            if (Math.random() > 0.6) playBeep(880);
+        }
+    }, 200);
+
+    // Fungsi pas udah mentok 100%
+    function triggerIdiotScreen() {
+        isFinished = true;
+        
+        // Sembunyikan box peringatan dan tombol cancel
+        mainBox.style.display = 'none';
+        btn.style.display = 'none';
+        
+        // Tampilkan layar hinaan
+        idiotLayer.style.display = 'block';
+        document.body.style.backgroundColor = '#110022'; // Ganti warna background biar dramatis
+        
+        // Mainkan sound effect lagu ejekan (nada naik turun berulang)
+        let count = 0;
+        let tawaInterval = setInterval(() => {
+            if (count > 10) clearInterval(tawaInterval); // Bunyi 10 kali aja biar gak budek
+            playBeep(count % 2 === 0 ? 600 : 800, 'sine', 200);
+            count++;
+        }, 250);
+    }
+
+    // Efek Tombol Kabur Pas Mau Di-klik
+    function moveButton() {
+        if (isFinished) return; // Kalau udah 100%, tombol udah ilang
+        
+        let x = Math.random() * (window.innerWidth - btn.clientWidth);
+        let y = Math.random() * (window.innerHeight - btn.clientHeight);
+        
+        x = Math.max(10, Math.min(x, window.innerWidth - 120));
+        y = Math.max(10, Math.min(y, window.innerHeight - 50));
+
+        btn.style.left = x + 'px';
+        btn.style.top = y + 'px';
+    }
+
+    btn.addEventListener('mouseenter', moveButton);
+    btn.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        moveButton();
+    });
+
+    // Posisikan tombol awal di tengah bawah
+    btn.style.left = (window.innerWidth / 2 - btn.clientWidth / 2) + 'px';
+    btn.style.top = (window.innerHeight / 2 + 120) + 'px';
+</script>
+
+</body>
+</html>
